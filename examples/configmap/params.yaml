@@ -1,0 +1,18 @@
+apiVersion: abstract.dev/v1alpha1
+kind: AbstractParams
+metadata:
+  name: configmap-demo
+
+# Demonstrates generating multiple ConfigMap entries using $loop.
+# Each item produces one entry in the ConfigMap data block.
+params:
+  app: my-service
+  namespace: default
+
+  # App configuration — each item becomes a key/value in the ConfigMap
+  config-entries:
+    - DATABASE_URL: postgres://db:5432/mydb
+    - CACHE_URL: redis://cache:6379/0
+    - API_BASE_URL: https://api.example.com
+    - TIMEOUT_SECONDS: "30"
+    - MAX_RETRIES: "3"

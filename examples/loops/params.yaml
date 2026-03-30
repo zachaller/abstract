@@ -1,0 +1,40 @@
+apiVersion: abstract.dev/v1alpha1
+kind: AbstractParams
+metadata:
+  name: loops-demo
+
+# Demonstrates $loop + $as for generating repeated fields from list params.
+# Each list item is a map; fields are accessed with dot-notation inside the loop.
+params:
+  image: myapp
+  tag: latest
+
+  # List of environment variables to inject
+  env-vars:
+    - name: APP_ENV
+      value: production
+    - name: LOG_LEVEL
+      value: info
+    - name: MAX_CONNECTIONS
+      value: "100"
+
+  # List of volume mounts
+  volumes:
+    - name: config
+      path: /etc/config
+      config-map: app-config
+    - name: secrets
+      path: /etc/secrets
+      secret: app-secrets
+    - name: cache
+      path: /var/cache
+      config-map: cache-config
+
+  # List of container ports to expose
+  ports:
+    - name: http
+      port: 8080
+    - name: metrics
+      port: 9090
+    - name: grpc
+      port: 9000

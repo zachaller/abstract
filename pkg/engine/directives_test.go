@@ -222,6 +222,59 @@ spec:
 	}
 }
 
+func TestSequenceItemIf_TruthyKeepsItem(t *testing.T) {
+	input := `
+containers:
+  - name: app
+    image: nginx
+  - $if: $enable-sidecar
+    name: sidecar
+    image: envoy
+`
+	node := parseNode(t, input)
+	params := map[string]interface{}{"enable-sidecar": true}
+
+	if err := engine.ProcessSiblingDirectives(node, params); err != nil {
+		t.Fatalf("ProcessSiblingDirectives: %v", err)
+	}
+
+	out := renderNode(t, node)
+	if !strings.Contains(out, "sidecar") {
+		t.Errorf("sidecar should be present when enable-sidecar=true, got: %s", out)
+	}
+	if strings.Contains(out, "$if") {
+		t.Errorf("$if should be stripped from output, got: %s", out)
+	}
+	if !strings.Contains(out, "name: app") {
+		t.Errorf("main container should still be present, got: %s", out)
+	}
+}
+
+func TestSequenceItemIf_FalsyDropsItem(t *testing.T) {
+	input := `
+containers:
+  - name: app
+    image: nginx
+  - $if: $enable-sidecar
+    name: sidecar
+    image: envoy
+`
+	node := parseNode(t, input)
+	params := map[string]interface{}{"enable-sidecar": false}
+
+	if err := engine.ProcessSiblingDirectives(node, params); err != nil {
+		t.Fatalf("ProcessSiblingDirectives: %v", err)
+	}
+
+	out := renderNode(t, node)
+	if strings.Contains(out, "sidecar") {
+		t.Errorf("sidecar should be absent when enable-sidecar=false, got: %s", out)
+	}
+	if !strings.Contains(out, "name: app") {
+		t.Errorf("main container should still be present, got: %s", out)
+	}
+}
+
 // TestEvaluateExpr_Gt tests the $gt expression evaluator
 func TestEvaluateExpr_Gt(t *testing.T) {
 	exprYAML := `$gt: [3, 1]`

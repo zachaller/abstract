@@ -1,0 +1,21 @@
+# Excluded entirely unless enable-ingress=true
+$when: $enable-ingress
+
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: conditionals-demo
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+spec:
+  rules:
+    - host: conditionals-demo.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: conditionals-demo
+                port:
+                  number: 80

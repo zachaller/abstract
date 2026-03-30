@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: loops-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: loops-demo
+  template:
+    metadata:
+      labels:
+        app: loops-demo
+    spec:
+      containers:
+        - name: app
+          image: $image:$tag
+
+          # $loop over env-vars list → generates one env entry per item
+          $loop: $env-vars
+          $as: ev
+          env:
+            - name: $ev.name
+              value: $ev.value
+
+          # $loop over ports list → generates one containerPort per item
+          $loop: $ports
+          $as: p
+          ports:
+            - name: $p.name
+              containerPort: $p.port
+
+          # $loop over volumes list → generates one volumeMount per item
+          $loop: $volumes
+          $as: vol
+          volumeMounts:
+            - name: $vol.name
+              mountPath: $vol.path
+
+      # $loop to generate volume definitions from the same list
+      $loop: $volumes
+      $as: vol
+      volumes:
+        - name: $vol.name
+          configMap:
+            name: $vol.config-map

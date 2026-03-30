@@ -1,0 +1,29 @@
+apiVersion: abstract.dev/v1alpha1
+kind: AbstractParams
+metadata:
+  name: multi-container-demo
+
+# Demonstrates injecting sidecar containers and init containers using $if/$loop.
+params:
+  image: my-app
+  tag: latest
+
+  # Sidecar: inject an Envoy proxy sidecar
+  enable-envoy-sidecar: true
+  envoy-image: envoyproxy/envoy
+  envoy-tag: v1.28.0
+
+  # Sidecar: inject a Datadog APM agent
+  enable-datadog: false
+  datadog-api-key: ""
+
+  # Init containers to run before the main app
+  init-containers:
+    - name: wait-for-db
+      image: busybox:latest
+      command: "sh"
+      args: "-c 'until nc -z postgres 5432; do sleep 1; done'"
+    - name: run-migrations
+      image: my-app:latest
+      command: "python"
+      args: "manage.py migrate"

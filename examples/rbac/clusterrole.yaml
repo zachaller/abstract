@@ -1,0 +1,15 @@
+# ClusterRole — only when cluster-scoped=true
+$when: $cluster-scoped
+
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: $app
+  labels:
+    app: $app
+$loop: $rules
+$as: rule
+rules:
+  - apiGroups: $rule.apiGroups
+    resources: $rule.resources
+    verbs: $rule.verbs

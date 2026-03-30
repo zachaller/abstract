@@ -1,0 +1,70 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: multi-container-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: multi-container-demo
+  template:
+    metadata:
+      labels:
+        app: multi-container-demo
+      # $if on an annotation key: add Datadog labels only when enabled
+      $if: $enable-datadog
+      annotations:
+        ad.datadoghq.com/app.logs: '[{"source":"app","service":"multi-container-demo"}]'
+    spec:
+      # $loop generates one initContainer item per entry in the list
+      $loop: $init-containers
+      $as: ic
+      initContainers:
+        - name: $ic.name
+          image: $ic.image
+          command:
+            - $ic.command
+          args:
+            - $ic.args
+
+      containers:
+        # Main application container (always present)
+        - name: app
+          image: $image:$tag
+          ports:
+            - containerPort: 8080
+
+        # Item-level $if: include this container only when enable-envoy-sidecar=true
+        - $if: $enable-envoy-sidecar
+          name: envoy
+          image: $envoy-image:$envoy-tag
+          ports:
+            - containerPort: 9901
+              name: admin
+            - containerPort: 10000
+              name: proxy
+          args:
+            - -c
+            - /etc/envoy/envoy.yaml
+          volumeMounts:
+            - name: envoy-config
+              mountPath: /etc/envoy
+
+        # Item-level $if: include Datadog agent sidecar only when enabled
+        - $if: $enable-datadog
+          name: datadog-agent
+          image: datadog/agent:latest
+          env:
+            - name: DD_API_KEY
+              value: $datadog-api-key
+            - name: DD_APM_ENABLED
+              value: "true"
+            - name: DD_LOGS_ENABLED
+              value: "true"
+
+      # $if: add envoy config volume only when sidecar enabled
+      $if: $enable-envoy-sidecar
+      volumes:
+        - name: envoy-config
+          configMap:
+            name: envoy-config

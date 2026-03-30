@@ -1,0 +1,56 @@
+apiVersion: abstract.dev/v1alpha1
+kind: AbstractParams
+metadata:
+  name: annotated-demo
+
+# Demonstrates the annotated param form:
+#   type:        documents the expected type (int, string, bool, list)
+#   default:     used when no value is provided (makes param optional)
+#   description: human-readable documentation
+#   value:       the actual value (can be omitted to rely on default)
+#
+# Mix and match: simple and annotated forms work together in the same file.
+params:
+  # Simple form — value is the param value, type inferred
+  image: nginx
+  tag: "1.25"
+
+  # Annotated — has a value AND documents intent
+  replicas:
+    type: int
+    value: 3
+    description: "Number of pod replicas"
+
+  # Annotated — default only (no value = uses default)
+  port:
+    type: int
+    default: 8080
+    description: "Container port to expose"
+
+  namespace:
+    type: string
+    default: default
+    description: "Kubernetes namespace"
+
+  # Bool with documented meaning
+  expose:
+    type: bool
+    value: true
+    description: "Create a Service to expose the Deployment"
+
+  # Int range hint (min/max are documentation only; not enforced by the engine)
+  max-replicas:
+    type: int
+    default: 10
+    description: "HPA maximum replicas (must be >= replicas)"
+
+  min-replicas:
+    type: int
+    default: 1
+    description: "HPA minimum replicas"
+
+  # List with description
+  extra-labels:
+    type: list
+    default: []
+    description: "Additional key/value label pairs to apply to pods"

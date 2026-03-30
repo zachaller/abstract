@@ -1,0 +1,37 @@
+apiVersion: abstract.dev/v1alpha1
+kind: AbstractParams
+metadata:
+  name: ingress-demo
+
+# Demonstrates a feature-rich Ingress with conditional TLS
+# and multiple hosts/paths generated via $loop.
+params:
+  app: my-api
+  namespace: default
+
+  # TLS — set enable-tls=true and provide a cert secret name
+  enable-tls: true
+  tls-secret: my-api-tls
+
+  # Ingress class
+  ingress-class: nginx
+
+  # Additional annotations (e.g. for cert-manager)
+  enable-cert-manager: true
+  cert-manager-issuer: letsencrypt-prod
+
+  # Multiple hosts and their path routing
+  hosts:
+    - host: api.example.com
+      paths:
+        - path: /v1
+          service: my-api-v1
+          port: 8080
+        - path: /v2
+          service: my-api-v2
+          port: 8080
+    - host: admin.example.com
+      paths:
+        - path: /
+          service: my-admin
+          port: 3000

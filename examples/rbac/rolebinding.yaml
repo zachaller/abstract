@@ -1,0 +1,19 @@
+# Namespaced RoleBinding — only when NOT cluster-scoped
+$when:
+  $not: $cluster-scoped
+
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: $app
+  namespace: $namespace
+  labels:
+    app: $app
+subjects:
+  - kind: ServiceAccount
+    name: $app
+    namespace: $namespace
+roleRef:
+  kind: Role
+  name: $app
+  apiGroup: rbac.authorization.k8s.io

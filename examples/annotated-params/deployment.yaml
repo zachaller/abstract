@@ -1,0 +1,20 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: annotated-demo
+  namespace: $namespace
+spec:
+  replicas: $replicas
+  selector:
+    matchLabels:
+      app: annotated-demo
+  template:
+    metadata:
+      labels:
+        app: annotated-demo
+    spec:
+      containers:
+        - name: app
+          image: $image:$tag
+          ports:
+            - containerPort: $port

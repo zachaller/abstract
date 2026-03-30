@@ -1,0 +1,60 @@
+apiVersion: abstract.dev/v1alpha1
+kind: AbstractParams
+metadata:
+  name: web-full
+
+# A production-grade web application stack demonstrating every feature together.
+# Run: abstract render ./examples/web-full/
+# Override for prod: abstract render ./examples/web-full/ --set environment=production --set replicas=5
+params:
+  app: web-app
+  namespace: default
+  environment: staging    # staging | production
+
+  # Image
+  image: my-web-app
+  tag: "1.0.0"
+  registry: registry.example.com
+
+  # Scaling
+  replicas: 2
+  max-replicas: 20
+  min-replicas: 2
+
+  # Networking
+  port: 8080
+  expose: true
+  enable-ingress: true
+  host: web-app.example.com
+  enable-tls: true
+  tls-secret: web-app-tls
+
+  # Features
+  debug: false
+  enable-hpa: true
+  enable-pdb: true
+  enable-network-policy: true
+  create-service-account: true
+  enable-probes: true
+
+  # Environment variables
+  env-vars:
+    - name: APP_PORT
+      value: "8080"
+    - name: APP_ENV
+      value: staging
+
+  # Volume mounts
+  volumes:
+    - name: config
+      path: /etc/config
+      config-map: web-app-config
+    - name: tmp
+      path: /tmp
+      empty-dir: true
+
+  # RBAC rules
+  rules:
+    - apiGroups: [""]
+      resources: ["configmaps", "secrets"]
+      verbs: ["get", "list"]

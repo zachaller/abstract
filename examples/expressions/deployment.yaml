@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: expressions-demo
+spec:
+  replicas: $replicas
+  selector:
+    matchLabels:
+      app: expressions-demo
+  template:
+    metadata:
+      labels:
+        app: expressions-demo
+    spec:
+      containers:
+        - name: app
+          image: $image
+
+          # $gt: include resource requests only when replicas > 1
+          $if:
+            $gt: [$replicas, 1]
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+
+          # $eq: add environment label only when environment == production
+          $if:
+            $eq: [$environment, production]
+          env:
+            - name: ENVIRONMENT
+              value: production
+            - name: LOG_LEVEL
+              value: warn
+
+          # $and: both conditions must be true
+          $if:
+            $and:
+              - $enable-hpa
+              - $gt: [$max-replicas, $replicas]
+          env:
+            - name: HPA_ENABLED
+              value: "true"
+
+          # $or: either condition triggers this
+          $if:
+            $or:
+              - $eq: [$environment, staging]
+              - $eq: [$environment, dev]
+          env:
+            - name: DEBUG
+              value: "true"
+
+          # $not: inverse of a condition
+          $if:
+            $not:
+              $eq: [$environment, production]
+          env:
+            - name: UNSAFE_MODE
+              value: "true"

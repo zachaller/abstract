@@ -1,0 +1,81 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: $app
+  namespace: $namespace
+  labels:
+    app: $app
+    environment: $environment
+spec:
+  replicas: $replicas
+  selector:
+    matchLabels:
+      app: $app
+  template:
+    metadata:
+      labels:
+        app: $app
+        environment: $environment
+    spec:
+      $if: $create-service-account
+      serviceAccountName: $app
+
+      containers:
+        - name: $app
+          image: $registry/$image:$tag
+          ports:
+            - name: http
+              containerPort: $port
+
+          $loop: $env-vars
+          $as: ev
+          env:
+            - name: $ev.name
+              value: $ev.value
+
+          $if: $debug
+          env:
+            - name: DEBUG
+              value: "true"
+            - name: LOG_LEVEL
+              value: debug
+
+          $if: $enable-probes
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: $port
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            failureThreshold: 3
+
+          $if: $enable-probes
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: $port
+            initialDelaySeconds: 5
+            periodSeconds: 5
+
+          $if:
+            $eq: [$environment, production]
+          resources:
+            requests:
+              cpu: 250m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 512Mi
+
+          $loop: $volumes
+          $as: vol
+          volumeMounts:
+            - name: $vol.name
+              mountPath: $vol.path
+
+      $loop: $volumes
+      $as: vol
+      volumes:
+        - name: $vol.name
+          configMap:
+            name: $vol.config-map

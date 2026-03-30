@@ -1,0 +1,16 @@
+$when: $expose
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: $app
+  namespace: $namespace
+  labels:
+    app: $app
+spec:
+  selector:
+    app: $app
+  ports:
+    - name: http
+      port: 80
+      targetPort: $port

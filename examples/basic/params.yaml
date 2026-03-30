@@ -1,0 +1,12 @@
+apiVersion: abstract.dev/v1alpha1
+kind: AbstractParams
+metadata:
+  name: basic-app
+
+# The simplest possible example: plain scalar $param substitution.
+# Types are inferred from the YAML value (string, int, bool).
+params:
+  name: my-app
+  namespace: default
+  image: alpine
+  replicas: 2

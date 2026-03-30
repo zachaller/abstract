@@ -1,0 +1,37 @@
+$when:
+  $and:
+    - $enable-ingress
+    - $expose
+
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: $app
+  namespace: $namespace
+  labels:
+    app: $app
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: 10m
+
+    $if:
+      $eq: [$environment, production]
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+
+spec:
+  $if: $enable-tls
+  tls:
+    - hosts:
+        - $host
+      secretName: $tls-secret
+
+  rules:
+    - host: $host
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: $app
+                port:
+                  number: 80

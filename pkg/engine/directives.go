@@ -42,11 +42,33 @@ func processNode(node *yaml.Node, params map[string]interface{}) error {
 			}
 		}
 	case yaml.SequenceNode:
+		// Sequence items that are MappingNodes may carry a top-level $if key,
+		// meaning "include this item only if the condition is truthy."
+		//
+		// Example — conditional container:
+		//   containers:
+		//     - name: app
+		//       image: nginx
+		//     - $if: $enable-sidecar   ← item-level $if
+		//       name: sidecar
+		//       image: envoy
+		var newContent []*yaml.Node
 		for _, child := range node.Content {
+			if child.Kind == yaml.MappingNode {
+				include, err := processItemIf(child, params)
+				if err != nil {
+					return err
+				}
+				if !include {
+					continue // drop this item
+				}
+			}
 			if err := processNode(child, params); err != nil {
 				return err
 			}
+			newContent = append(newContent, child)
 		}
+		node.Content = newContent
 	}
 	return nil
 }
@@ -226,4 +248,32 @@ func cloneNode(n *yaml.Node) *yaml.Node {
 		}
 	}
 	return &clone
+}
+
+// processItemIf checks whether a MappingNode (a sequence item) has $if as its
+// FIRST key. This is the item-level conditional form:
+//
+//	- $if: $enable-sidecar   ← first key → controls the whole item
+//	  name: sidecar
+//	  image: envoy
+//
+// A $if that appears after other keys is a sibling-key directive (handled by
+// processMappingDirectives), not an item-level condition.
+//
+// Returns (false, nil) to drop the item, (true, nil) to keep it.
+func processItemIf(item *yaml.Node, params map[string]interface{}) (bool, error) {
+	if len(item.Content) < 2 || item.Content[0].Value != "$if" {
+		return true, nil // $if not the first key → not an item condition
+	}
+	condNode := item.Content[1]
+	result, err := EvaluateExpr(condNode, params)
+	if err != nil {
+		return false, fmt.Errorf("evaluating item $if: %w", err)
+	}
+	if !isTruthy(result) {
+		return false, nil
+	}
+	// Truthy: strip the leading $if key-value pair, keep the rest of the item.
+	item.Content = item.Content[2:]
+	return true, nil
 }

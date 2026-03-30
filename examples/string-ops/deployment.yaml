@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: string-ops-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: string-ops-demo
+  template:
+    spec:
+      containers:
+        - name: app
+          # Multi-ref string interpolation: registry/org/image:tag
+          image: $registry/$org/$image:$tag
+
+          env:
+            # Dot-path access into the $db map param
+            - name: DB_HOST
+              value: $db.host
+            - name: DB_PORT
+              value: $db.port
+            - name: DB_NAME
+              value: $db.name
+            # Combine a plain string with a param ref
+            - name: DB_URL
+              value: postgres://$db.host:$db.port/$db.name
+
+          volumeMounts:
+            # Dot-path access into the $config-vol map param
+            - name: $config-vol.name
+              mountPath: $config-vol.path
+              readOnly: $config-vol.read-only
+
+      volumes:
+        - name: $config-vol.name
+          configMap:
+            name: app-config

@@ -1,0 +1,18 @@
+# Namespaced Role — only when NOT cluster-scoped
+$when:
+  $not: $cluster-scoped
+
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: $app
+  namespace: $namespace
+  labels:
+    app: $app
+# $loop at the root mapping level: generates a merged 'rules' sequence
+$loop: $rules
+$as: rule
+rules:
+  - apiGroups: $rule.apiGroups
+    resources: $rule.resources
+    verbs: $rule.verbs

@@ -1,0 +1,16 @@
+# $and: PDB only when enable-pdb=true AND replicas > 1
+# (a PDB with minAvailable=1 on a single-replica deployment blocks rollouts)
+$when:
+  $and:
+    - $enable-pdb
+    - $gt: [$replicas, 1]
+
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: expressions-demo
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: expressions-demo

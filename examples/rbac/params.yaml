@@ -1,0 +1,30 @@
+apiVersion: abstract.dev/v1alpha1
+kind: AbstractParams
+metadata:
+  name: rbac-demo
+
+# Demonstrates RBAC resources with $if/$when for conditional binding.
+params:
+  app: my-service
+  namespace: default
+
+  # Whether to create a ServiceAccount for this app
+  create-service-account: true
+
+  # Whether this app needs read access to secrets
+  needs-secret-access: true
+
+  # Whether to bind a ClusterRole (cross-namespace) instead of a namespaced Role
+  cluster-scoped: false
+
+  # Additional namespaces this SA can read secrets from (requires cluster-scoped=true)
+  extra-namespaces: []
+
+  # RBAC rules to grant
+  rules:
+    - apiGroups: [""]
+      resources: ["configmaps"]
+      verbs: ["get", "list", "watch"]
+    - apiGroups: [""]
+      resources: ["pods"]
+      verbs: ["get", "list"]

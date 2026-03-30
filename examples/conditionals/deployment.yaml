@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: conditionals-demo
+spec:
+  replicas: $replicas
+  selector:
+    matchLabels:
+      app: conditionals-demo
+  template:
+    metadata:
+      labels:
+        app: conditionals-demo
+    spec:
+      containers:
+        - name: app
+          image: $image:$tag
+
+          # $if adds the following key-value pair only when debug=true.
+          # When false, the 'env' key is entirely absent from output.
+          $if: $debug
+          env:
+            - name: DEBUG
+              value: "true"
+            - name: LOG_LEVEL
+              value: debug
+            - name: LOG_FORMAT
+              value: json
+
+          # Nested $if: security context only when read-only-root=true
+          $if: $read-only-root
+          securityContext:
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 1000
+
+          # $if with probes
+          $if: $enable-probes
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 5
+
+          $if: $enable-probes
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 3

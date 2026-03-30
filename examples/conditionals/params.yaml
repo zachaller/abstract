@@ -1,0 +1,18 @@
+apiVersion: abstract.dev/v1alpha1
+kind: AbstractParams
+metadata:
+  name: conditionals-demo
+
+# Demonstrates $if (field-level) and $when (resource-level) conditionals.
+# Toggle these booleans to see what gets included or excluded.
+params:
+  image: nginx
+  tag: latest
+  replicas: 2
+
+  # Feature flags — flip these to change output
+  expose: true          # $when: includes/excludes Service entirely
+  enable-ingress: false # $when: includes/excludes Ingress entirely
+  debug: false          # $if: adds debug env vars to container
+  enable-probes: true   # $if: adds liveness/readiness probes
+  read-only-root: true  # $if: sets securityContext on container

@@ -1,0 +1,26 @@
+apiVersion: abstract.dev/v1alpha1
+kind: AbstractParams
+metadata:
+  name: string-ops
+
+# Demonstrates:
+#   $image:$tag          — multiple refs joined in a single string value
+#   $registry/$org/$name — multi-segment path interpolation
+#   $vol.name            — dot-path access into a map param
+params:
+  registry: docker.io
+  org: mycompany
+  image: api-server
+  tag: v2.3.1
+
+  # A map param — fields accessed with dot notation ($db.host, $db.port)
+  db:
+    host: postgres.default.svc
+    port: 5432
+    name: appdb
+
+  # A volume descriptor map
+  config-vol:
+    name: config
+    path: /etc/config
+    read-only: true

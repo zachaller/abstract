@@ -1,0 +1,17 @@
+apiVersion: abstract.dev/v1alpha1
+kind: AbstractParams
+metadata:
+  name: expressions-demo
+
+# Demonstrates every expression operator:
+#   $gt  $lt  $eq  $and  $or  $not
+#
+# These are used inside $if and $when conditions.
+params:
+  image: nginx
+  replicas: 3
+  max-replicas: 10
+  min-replicas: 1
+  environment: production   # "production" | "staging" | "dev"
+  enable-pdb: true
+  enable-hpa: true
