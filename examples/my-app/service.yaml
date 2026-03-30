@@ -1,0 +1,14 @@
+# $when controls whether this entire resource is included.
+# Set expose: false in params.yaml (or --set expose=false) to omit it.
+$when: $expose
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: my-app
+spec:
+  selector:
+    app: my-app
+  ports:
+    - port: 80
+      targetPort: $port

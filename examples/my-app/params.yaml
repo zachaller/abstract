@@ -1,0 +1,24 @@
+apiVersion: abstract.dev/v1alpha1
+kind: AbstractParams
+metadata:
+  name: my-app
+
+params:
+  # Required params (no default)
+  image: nginx
+
+  # Optional params with defaults
+  tag: "1.21"
+  replicas: 3
+  port: 8080
+  expose: true
+  debug: false
+
+  # Annotated form with type, default, and description
+  max-replicas:
+    type: int
+    default: 10
+    description: "Maximum replicas for HPA"
+
+  # List param for volume mounts
+  volumes: []

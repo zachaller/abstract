@@ -1,0 +1,17 @@
+apiVersion: abstract.dev/v1alpha1
+kind: AbstractParams
+metadata:
+  name: test-app
+
+params:
+  image: nginx
+  tag: "1.21"
+  replicas: 3
+  port: 8080
+  expose: true
+  debug: false
+  volumes: []
+  max-replicas:
+    type: int
+    default: 10
+    description: "HPA upper bound"

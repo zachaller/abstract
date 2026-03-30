@@ -1,0 +1,13 @@
+apiVersion: abstract.dev/v1alpha1
+kind: AbstractParams
+metadata:
+  name: my-cron
+
+params:
+  image: busybox
+  tag: "latest"
+  schedule: "0 * * * *"
+  command: "/bin/sh"
+  args: "-c 'echo hello'"
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
